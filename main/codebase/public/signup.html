@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Berea Bank</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #D32F2F; 
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        .bank-name {
+            font-size: 24px;
+            color: #B71C1C; 
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #D32F2F; 
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #C62828; 
+        }
+
+        .error {
+            color: red;
+            display: none;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        p {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        a {
+            text-decoration: none;
+            color: #D32F2F; 
+        }
+
+        a:hover {
+            color: #C62828; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="bank-name">Berea Bank</div> 
+
+        <h1>Sign Up</h1>
+        <form id="signup-form">
+            <input type="email" id="email" name="email" placeholder="Enter your email" required><br>
+            <span id="email-error" class="error">Only Gmail accounts are allowed!</span>
+
+            <input type="password" id="password" name="password" placeholder="Enter your password" required><br>
+
+            <input type="password" id="confirm-password" name="confirm-password" placeholder="Confirm your password" required><br>
+            <span id="password-error" class="error">Passwords do not match!</span>
+
+            <button type="submit">Sign Up</button>
+        </form>
+
+        <p>Already have an account? <a href="/">Log In</a></p>
+    </div>
+
+    <script>
+        const signupForm = document.getElementById('signup-form');
+        const emailError = document.getElementById('email-error');
+        const passwordError = document.getElementById('password-error');
+
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+
+            
+            if (!email.endsWith('@gmail.com')) {
+                emailError.style.display = 'block';
+                return;
+            } else {
+                emailError.style.display = 'none';
+            }
+
+            
+            if (password !== confirmPassword) {
+                passwordError.style.display = 'block';
+                return;
+            } else {
+                passwordError.style.display = 'none';
+            }
+
+            
+            const response = await fetch('/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alert(data.message); 
+                window.location.href = '/';
+            } else {
+                alert(data.error || 'Signup failed.');
+            }
+        });
+    </script>
+</body>
+</html>

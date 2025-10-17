@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify 2FA</title>
+</head>
+<body>
+    <h1>Verify 2FA Code</h1>
+    <form id="verifyForm">
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required><br><br>
+    
+        <label for="code">2FA Code:</label>
+        <input type="text" id="code" name="code" required><br><br>
+    
+        <button type="submit">Verify</button>
+    </form>
+
+    <p id="message"></p>
+
+    <script>
+        const form = document.getElementById('verifyForm');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                username: form.username.value,
+                code: form.code.value,
+            };
+
+            const response = await fetch('/verify-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+            });
+
+            const result = await response.json();
+            document.getElementById('message').textContent = result.message || result.error;
+
+            if (result.message === '2FA verified, login successful') {
+                alert('Login successful!');
+                window.location.href = '/logged-in.html';  
+            }
+        });
+    </script>
+</body>
+</html>

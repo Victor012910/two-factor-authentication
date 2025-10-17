@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Berea Bank</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #D32F2F; 
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        .bank-name {
+            font-size: 24px;
+            color: #B71C1C; 
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        input[type="submit"] {
+            background-color: #D32F2F; 
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #C62828; 
+        }
+
+        p {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        a {
+            text-decoration: none;
+            color: #D32F2F; 
+        }
+
+        a:hover {
+            color: #B71C1C; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="bank-name">Berea Bank</div>
+        <h1>Login</h1>
+        <form id="login-form">
+            <input type="email" id="email" name="email" placeholder="Enter your email" required><br>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required><br>
+            <input type="submit" value="Login">
+        </form>
+
+        
+        <div id="2fa-form" style="display:none;">
+            <h2>Enter 2FA Code</h2>
+            <input type="text" id="2fa-code" placeholder="Enter your 2FA code" required><br>
+            <input type="submit" id="verify-2fa" value="Verify Code">
+        </div>
+
+        <p>Don't have an account? <a href="/signup">Sign Up</a></p>
+    </div>
+
+    <script>
+        
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault(); 
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password }),
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    
+                    alert(data.message); 
+                    document.getElementById('login-form').style.display = 'none';  
+                    document.getElementById('2fa-form').style.display = 'block'; 
+                } else {
+                    alert(data.error || 'Login failed.');
+                }
+            } catch (err) {
+                alert('An error occurred during login. Please try again.');
+                console.error(err);
+            }
+        });
+
+        document.getElementById('verify-2fa').addEventListener('click', async () => {
+            const email = document.getElementById('email').value;  
+            const code = document.getElementById('2fa-code').value;
+
+            const response = await fetch('/verify-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, code })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alert(data.message); 
+                window.location.href = '/logged-in.html'; 
+            } else {
+                alert(data.error || 'Invalid 2FA code.');
+            }
+        });
+    </script>
+</body>
+</html>
